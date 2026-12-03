@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MAX_BYTES=$((5 * 1024 * 1024))
+
+if git diff --cached --name-only -z | xargs -0 -r grep -nE -- '-----BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----' 2>/dev/null; then
+  echo "Blocked commit: staged file contains a private key header."
+  exit 1
+fi
+
+while IFS= read -r -d '' file; do
+  if git cat-file -e ":$file" 2>/dev/null; then
+    size=$(git cat-file -s ":$file")
+    if [ "$size" -gt "$MAX_BYTES" ]; then
+      echo "Blocked commit: $file is ${size} bytes (limit: ${MAX_BYTES} bytes / 5 MB)."
+      exit 1
+    fi
+  fi
+done < <(git diff --cached --name-only --diff-filter=AM -z)
