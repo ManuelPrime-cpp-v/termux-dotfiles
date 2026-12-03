@@ -1,6 +1,0 @@
-*.tmp
-*.bak
-__pycache__/
-.DS_Store
-.config/micro/backups/
-.config/micro/buffers/

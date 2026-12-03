@@ -5,18 +5,15 @@ if status is-interactive
         set -gx EDITOR micro
         set -gx VISUAL micro
 
-        # Quick dotfile sync helper
         function dotsync
             bash "$HOME/dotfiles/sync.sh" $argv
         end
 
-        # Run root commands with Termux binaries in PATH
         function rsu
             set -l cmd (string escape -- $argv)
             su -c "PATH=$PREFIX/bin:\$PATH $cmd"
         end
 
-        # Keep pkglist.txt updated after package changes
         function pkg --wraps pkg
             command pkg $argv
             set -l rc $status
@@ -26,6 +23,14 @@ if status is-interactive
                 end
             end
             return $rc
+        end
+
+        if command -v git >/dev/null 2>&1; and test -d "$HOME/dotfiles/.git"
+            set -l dirty (git -C "$HOME/dotfiles" status --porcelain 2>/dev/null)
+            set -l ahead (git -C "$HOME/dotfiles" rev-list --count "@{u}..HEAD" 2>/dev/null)
+            if test -n "$dirty"; or begin; test -n "$ahead"; and test "$ahead" -gt 0; end
+                echo "dotfiles: uncommitted/unpushed changes in ~/dotfiles (run dotsync)"
+            end
         end
     end
 end
