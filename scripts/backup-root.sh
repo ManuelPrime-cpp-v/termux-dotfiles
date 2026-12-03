@@ -19,7 +19,7 @@ fi
 
 mkdir -p "$BACKUP_DIR"
 echo "==> Creating backup archive at $ARCHIVE ..."
-su -c "cd $TERMUX_FILES && tar -zcf $ARCHIVE home usr"
+su -c "cd $TERMUX_FILES && find home usr -type s 2>/dev/null | sed 's/^\.\///' > /tmp/tar-excludes.txt; tar -zcf $ARCHIVE -X /tmp/tar-excludes.txt home usr; rm -f /tmp/tar-excludes.txt"
 
 echo "==> Pruning old backups (keeping latest $KEEP_COUNT)..."
 ls -1t "$BACKUP_DIR"/newtermux-root-*.tar.gz 2>/dev/null | tail -n +$((KEEP_COUNT + 1)) | xargs -r rm -f
